@@ -26,7 +26,7 @@ jobs:
         run: chmod +x gradlew
         
       - name: Build iOS Framework (Simulator)
-        run: ./gradlew :composeApp:assembleComposeAppDebugFrameworkIosSimulatorArm64
+        run: ./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64
         
       - name: Build iOS Framework (Device)
-        run: ./gradlew :composeApp:assembleComposeAppDebugFrameworkIosArm64
+        run: ./gradlew :composeApp:linkDebugFrameworkIosArm64
