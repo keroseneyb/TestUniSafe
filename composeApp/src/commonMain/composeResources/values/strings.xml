@@ -1,0 +1,34 @@
+<resources>
+    <string name="buttonLogin">Login</string>
+    <string name="authTitle">Authentication Center</string>
+    <string name="authBtnRegister">1. Registration</string>
+    <string name="authBtnAuthenticate">2. Authenticate</string>
+    <string name="authStatusInitial">Please register first</string>
+    <string name="authErrorPrefix">ERROR: %s</string>
+    <string name="authBtnRetry">Retry Registration</string>
+    <string name="authCodePlaceholder">Registration Code</string>
+    <string name="authSuccessMessage">Authentication successful!</string>
+    <string name="authRegistrationSuccess">Registration code received successfully!</string>
+    <string name="authErrorEmptyCode">Error: received empty code</string>
+    <string name="authErrorKey">Key error</string>
+
+    <!-- Shopping strings -->
+    <string name="shoppingTitle">Shopping Lists</string>
+    <string name="shoppingCodePrefix">Code: </string>
+    <string name="shoppingCodeCopied">Code copied to clipboard!</string>
+    <string name="shoppingCreateListFab">Добавить список</string>
+    <string name="shoppingUnknownError">Неизвестная ошибка</string>
+    <string name="shoppingCreateListTitle">Создать новый список</string>
+    <string name="shoppingCreateListLabel">Название списка</string>
+    <string name="shoppingAddItemTitle">Добавить товар</string>
+    <string name="shoppingItemNameLabel">Название товара</string>
+    <string name="shoppingItemCountLabel">Количество</string>
+    <string name="shoppingBtnCreate">Создать</string>
+    <string name="shoppingBtnAdd">Добавить</string>
+    <string name="shoppingBtnSave">Сохранить</string>
+    <string name="shoppingBtnCancel">Отмена</string>
+    <string name="shoppingItemCountPrefix">Количество:</string>
+    <string name="shoppingDeleteAction">Удалить</string>
+    <string name="shoppingAddAction">Добавить</string>
+    <string name="shoppingEditItemTitle">Изменить товар</string>
+</resources>
