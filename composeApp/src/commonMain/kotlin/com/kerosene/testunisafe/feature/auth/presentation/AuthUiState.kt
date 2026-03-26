@@ -8,7 +8,7 @@ data class AuthUiState(
     val inputCode: String = "",
     val errorMessage: String? = null,
     val snackbarMessage: StringResource? = null,
-    val authKey: String? = null
+    val authKey: String? = null,
 ) {
     val isKeyAvailable: Boolean get() = (registrationCode != null || inputCode.isNotBlank()) && !isLoading
 }

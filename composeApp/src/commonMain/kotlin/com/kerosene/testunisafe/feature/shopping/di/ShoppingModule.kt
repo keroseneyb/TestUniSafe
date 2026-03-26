@@ -17,7 +17,7 @@ import org.koin.dsl.module
 
 val shoppingModule = module {
     single<ShoppingRepository> { ShoppingRepositoryImpl(get(), get()) }
-    
+
     factoryOf(::GetAllShoppingListsUseCase)
     factoryOf(::CreateShoppingListUseCase)
     factoryOf(::RemoveShoppingListUseCase)

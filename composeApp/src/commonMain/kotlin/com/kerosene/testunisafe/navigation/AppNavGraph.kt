@@ -1,35 +1,43 @@
 package com.kerosene.testunisafe.navigation
 
-import androidx.compose.animation.Crossfade
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
-import com.kerosene.testunisafe.feature.splash.SplashScreen
 import com.kerosene.testunisafe.main.AuthStatus
 
 @Composable
 fun AppNavGraph(
     authStatus: AuthStatus,
 ) {
-    Crossfade(targetState = authStatus) { status ->
-        when (status) {
-            is AuthStatus.Loading -> {
-                SplashScreen()
-            }
+    val navController = rememberNavController()
 
+    NavHost(
+        navController = navController,
+        startDestination = Splash
+    ) {
+        splashScreen()
+        loginScreen(onAuthSuccess = {})
+        shoppingScreen()
+    }
+
+    LaunchedEffect(authStatus) {
+        when (authStatus) {
             is AuthStatus.Authorized -> {
-                val navController = rememberNavController()
-                NavHost(navController = navController, startDestination = Shopping) {
-                    shoppingScreen()
+                navController.navigate(Shopping) {
+                    popUpTo(Splash) { inclusive = true }
+                    popUpTo(Login) { inclusive = true }
                 }
             }
 
             is AuthStatus.Unauthorized -> {
-                val navController = rememberNavController()
-                NavHost(navController = navController, startDestination = Login) {
-                    loginScreen( onAuthSuccess = {} )
+                navController.navigate(Login) {
+                    popUpTo(Splash) { inclusive = true }
+                    popUpTo(Shopping) { inclusive = true }
                 }
             }
+
+            is AuthStatus.Loading -> {}
         }
     }
 }

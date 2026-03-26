@@ -37,7 +37,7 @@ import testunisafe.composeapp.generated.resources.authTitle
 @Composable
 fun AuthScreen(
     onAuthSuccess: () -> Unit,
-    viewModel: AuthViewModel = koinViewModel()
+    viewModel: AuthViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -83,7 +83,7 @@ private fun AuthContent(
     modifier: Modifier = Modifier,
     onRegisterClick: () -> Unit,
     onAuthenticateClick: () -> Unit,
-    onCodeChange: (String) -> Unit
+    onCodeChange: (String) -> Unit,
 ) {
     Column(
         modifier = modifier.fillMaxSize().padding(AppDimens.large),
@@ -125,7 +125,7 @@ private fun AuthButtons(
     isLoading: Boolean,
     isAuthEnabled: Boolean,
     onRegisterClick: () -> Unit,
-    onAuthenticateClick: () -> Unit
+    onAuthenticateClick: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -154,7 +154,7 @@ private fun AuthButtons(
 @Composable
 private fun StatusSection(
     state: AuthUiState,
-    onRetryRegister: () -> Unit
+    onRetryRegister: () -> Unit,
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         when {

@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class AuthDto(
-    @SerialName("key") val key: String?,
+    @SerialName("key") val key: String? = null,
     @SerialName("success") val success: Boolean?,
-    @SerialName("error") val error: String?
+    @SerialName("error") val error: String? = null,
 )
