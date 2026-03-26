@@ -1,15 +1,12 @@
 package com.kerosene.testunisafe.feature.shopping.presentation
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
@@ -25,15 +22,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import com.kerosene.testunisafe.designsystem.ui.AppDimens
 import com.kerosene.testunisafe.designsystem.ui.AppErrorBlock
 import com.kerosene.testunisafe.domain.entity.shopping.ShoppingList
@@ -112,8 +107,6 @@ fun ShoppingScreen(
                     ShoppingListsContent(
                         lists = emptyList(),
                         expandedListIds = uiState.expandedListIds,
-                        draggedItemId = uiState.draggedItemId,
-                        dragOffset = uiState.dragOffset,
                         onEvent = onEvent
                     )
                 }
@@ -122,8 +115,6 @@ fun ShoppingScreen(
                     ShoppingListsContent(
                         lists = state.lists,
                         expandedListIds = uiState.expandedListIds,
-                        draggedItemId = uiState.draggedItemId,
-                        dragOffset = uiState.dragOffset,
                         onEvent = onEvent
                     )
                 }
@@ -180,7 +171,7 @@ private fun RegistrationCodeAction(
             )
             Text(
                 text = code,
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onSecondaryContainer
             )
         }
@@ -218,101 +209,82 @@ private fun ErrorContent(
 private fun ShoppingListsContent(
     lists: List<ShoppingList>,
     expandedListIds: Set<Int>,
-    draggedItemId: Int?,
-    dragOffset: Float,
     onEvent: (ShoppingUiEvent) -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize()
     ) {
-        items(lists, key = { it.id }) { shoppingList ->
-            ShoppingListCard(
-                shoppingList = shoppingList,
-                isExpanded = expandedListIds.contains(shoppingList.id),
-                onToggleExpand = { onEvent(ShoppingUiEvent.ToggleItemExpand(shoppingList.id)) },
-                onDelete = { onEvent(ShoppingUiEvent.DeleteList(shoppingList.id)) },
-                onAddItem = {
-                    onEvent(
-                        ShoppingUiEvent.ShowDialog(
-                            ShoppingDialogState.AddItem(
-                                shoppingList.id
+        lists.forEach { shoppingList ->
+            val isExpanded = expandedListIds.contains(shoppingList.id)
+
+            item(key = "header_${shoppingList.id}") {
+                ShoppingListCard(
+                    shoppingList = shoppingList,
+                    isExpanded = isExpanded,
+                    onToggleExpand = { onEvent(ShoppingUiEvent.ToggleItemExpand(shoppingList.id)) },
+                    onDelete = { onEvent(ShoppingUiEvent.DeleteList(shoppingList.id)) },
+                    onAddItem = {
+                        onEvent(
+                            ShoppingUiEvent.ShowDialog(
+                                ShoppingDialogState.AddItem(shoppingList.id)
                             )
                         )
-                    )
-                },
-                modifier = Modifier.padding(bottom = AppDimens.extraSmall)
-            ) {
-                ShoppingItemsList(
-                    shoppingList = shoppingList,
-                    draggedItemId = draggedItemId,
-                    dragOffset = dragOffset,
-                    onEvent = onEvent
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ShoppingItemsList(
-    shoppingList: ShoppingList,
-    draggedItemId: Int?,
-    dragOffset: Float,
-    onEvent: (ShoppingUiEvent) -> Unit,
-) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        shoppingList.items.forEachIndexed { index, item ->
-            key(item.id) {
-                DraggableShoppingItem(
-                    item = item,
-                    listId = shoppingList.id,
-                    isDragging = draggedItemId == item.id,
-                    dragOffset = dragOffset,
-                    onEvent = onEvent
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun DraggableShoppingItem(
-    item: com.kerosene.testunisafe.domain.entity.shopping.ShoppingItem,
-    listId: Int,
-    isDragging: Boolean,
-    dragOffset: Float,
-    onEvent: (ShoppingUiEvent) -> Unit,
-) {
-    ShoppingItemRow(
-        item = item,
-        onCrossOff = { onEvent(ShoppingUiEvent.CrossItOff(item.id)) },
-        onDelete = { onEvent(ShoppingUiEvent.RemoveItem(listId, item.id)) },
-        onEdit = {
-            onEvent(
-                ShoppingUiEvent.ShowDialog(
-                    ShoppingDialogState.EditItem(
-                        listId,
-                        item
-                    )
-                )
-            )
-        },
-        isDragging = isDragging,
-        dragOffset = if (isDragging) dragOffset else 0f,
-        modifier = Modifier
-            .zIndex(if (isDragging) 1f else 0f)
-            .pointerInput(item.id) {
-                detectDragGesturesAfterLongPress(
-                    onDragStart = { onEvent(ShoppingUiEvent.DragStart(item.id)) },
-                    onDrag = { change, dragAmount ->
-                        change.consume()
-                        onEvent(ShoppingUiEvent.Drag(dragAmount.y))
                     },
-                    onDragEnd = { onEvent(ShoppingUiEvent.DragEnd) },
-                    onDragCancel = { onEvent(ShoppingUiEvent.DragEnd) }
-                )
+                    modifier = Modifier.animateItem()
+                ) {
+
+                }
             }
-    )
+
+            if (isExpanded) {
+                itemsIndexed(
+                    items = shoppingList.items,
+                    key = { _, item -> item.id }
+                ) { index, item ->
+                    ShoppingItemRow(
+                        modifier = Modifier
+                            .animateItem()
+                            .padding(horizontal = AppDimens.small),
+                        item = item,
+                        onCrossOff = { onEvent(ShoppingUiEvent.CrossItOff(item.id)) },
+                        onDelete = {
+                            onEvent(
+                                ShoppingUiEvent.RemoveItem(
+                                    shoppingList.id,
+                                    item.id
+                                )
+                            )
+                        },
+                        onEdit = {
+                            onEvent(
+                                ShoppingUiEvent.ShowDialog(
+                                    ShoppingDialogState.EditItem(shoppingList.id, item)
+                                )
+                            )
+                        },
+                        onMoveUp = {
+                            onEvent(
+                                ShoppingUiEvent.MoveItemUp(
+                                    shoppingList.id,
+                                    item.id
+                                )
+                            )
+                        },
+                        onMoveDown = {
+                            onEvent(
+                                ShoppingUiEvent.MoveItemDown(
+                                    shoppingList.id,
+                                    item.id
+                                )
+                            )
+                        },
+                        showUp = index > 0,
+                        showDown = index < shoppingList.items.size - 1
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Composable

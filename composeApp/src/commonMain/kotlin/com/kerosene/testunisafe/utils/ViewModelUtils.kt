@@ -6,13 +6,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/**
- * Утилиты для лаконичной работы во ViewModel.
- */
-
-/**
- * Удобное обновление состояния через лямбда-приемник.
- */
 fun <S> MutableStateFlow<S>.updateState(update: S.() -> S) {
     this.update { it.update() }
 }

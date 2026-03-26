@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.first
 
 class ShoppingRepositoryImpl(
     private val shoppingService: ShoppingService,
-    private val sessionManager: SessionManager
+    private val sessionManager: SessionManager,
 ) : ShoppingRepository {
 
     private suspend fun getAppKey(): String {
@@ -50,7 +50,11 @@ class ShoppingRepositoryImpl(
         shoppingService.removeShoppingList(listId).toDomain()
     }
 
-    override suspend fun addItemToList(listId: Int, name: String, count: Int): Result<ShoppingItem> =
+    override suspend fun addItemToList(
+        listId: Int,
+        name: String,
+        count: Int,
+    ): Result<ShoppingItem> =
         safeApiCall {
             shoppingService.addToShoppingList(listId, name, count).toDomain()
         }
@@ -64,7 +68,7 @@ class ShoppingRepositoryImpl(
         listId: Int,
         itemId: Int,
         name: String,
-        count: Int
+        count: Int,
     ): Result<Boolean> = safeApiCall {
         shoppingService.updateShoppingList(itemId, name, count).itemId?.toIntOrNull() == itemId
     }

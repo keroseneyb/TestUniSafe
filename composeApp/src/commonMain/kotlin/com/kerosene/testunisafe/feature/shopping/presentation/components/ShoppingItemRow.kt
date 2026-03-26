@@ -11,10 +11,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
@@ -33,8 +36,11 @@ import androidx.compose.ui.text.style.TextDecoration
 import com.kerosene.testunisafe.designsystem.ui.AppDimens
 import com.kerosene.testunisafe.designsystem.ui.AppText
 import com.kerosene.testunisafe.domain.entity.shopping.ShoppingItem
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import testunisafe.composeapp.generated.resources.Res
+import testunisafe.composeapp.generated.resources.arrow_down
+import testunisafe.composeapp.generated.resources.arrow_up
 import testunisafe.composeapp.generated.resources.shoppingDeleteAction
 import testunisafe.composeapp.generated.resources.shoppingItemCountPrefix
 
@@ -45,9 +51,11 @@ fun ShoppingItemRow(
     onCrossOff: () -> Unit,
     onDelete: () -> Unit,
     onEdit: () -> Unit,
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit,
     modifier: Modifier = Modifier,
-    isDragging: Boolean = false,
-    dragOffset: Float = 0f,
+    showUp: Boolean = true,
+    showDown: Boolean = true,
 ) {
     val dismissState = rememberSwipeToDismissBoxState(
         confirmValueChange = {
@@ -63,14 +71,7 @@ fun ShoppingItemRow(
         state = dismissState,
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = AppDimens.small, vertical = AppDimens.extraSmall)
-            .graphicsLayer {
-                translationY = dragOffset
-                scaleX = if (isDragging) 1.05f else 1f
-                scaleY = if (isDragging) 1.05f else 1f
-                shadowElevation = if (isDragging) 8f else 0f
-                alpha = if (isDragging) 0.9f else 1f
-            },
+            .padding(horizontal = AppDimens.small, vertical = AppDimens.extraSmall),
         backgroundContent = {
             val isSwipingToEndToStart =
                 dismissState.dismissDirection == SwipeToDismissBoxValue.EndToStart
@@ -152,15 +153,44 @@ fun ShoppingItemRow(
                     }
                 }
 
-                TextButton(
-                    onClick = onEdit,
-                    contentPadding = PaddingValues(horizontal = AppDimens.small)
-                ) {
-                    Text(
-                        text = "Изм.",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(
+                        onClick = onMoveUp,
+                        enabled = showUp,
+                        modifier = Modifier.size(AppDimens.extraLarge)
+                    ) {
+                        Icon(
+                            painter = painterResource(Res.drawable.arrow_up),
+                            contentDescription = null,
+                            tint = if (showUp) MaterialTheme.colorScheme.primary else Color.LightGray,
+                            modifier = Modifier.size(AppDimens.large)
+                        )
+                    }
+                    IconButton(
+                        onClick = onMoveDown,
+                        enabled = showDown,
+                        modifier = Modifier.size(AppDimens.extraLarge)
+                    ) {
+                        Icon(
+                            painter = painterResource(Res.drawable.arrow_down),
+                            contentDescription = null,
+                            tint = if (showDown) MaterialTheme.colorScheme.primary else Color.LightGray,
+                            modifier = Modifier.size(AppDimens.large)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(AppDimens.extraSmall))
+
+                    TextButton(
+                        onClick = onEdit,
+                        contentPadding = PaddingValues(horizontal = AppDimens.small)
+                    ) {
+                        Text(
+                            text = "Изм.",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
             }
         }

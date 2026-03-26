@@ -4,7 +4,8 @@ import com.kerosene.testunisafe.domain.entity.auth.Auth
 import com.kerosene.testunisafe.domain.repository.AuthRepository
 
 class GetAuthKeyUseCase(
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
 ) {
-    suspend operator fun invoke(appKey: String): Result<Auth> = authRepository.authenticateWithCode(appKey)
+    suspend operator fun invoke(appKey: String): Result<Auth> =
+        authRepository.authenticateWithCode(appKey)
 }
